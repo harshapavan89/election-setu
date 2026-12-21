@@ -1,0 +1,269 @@
+
+.features-section {
+  background: #f8fafc;
+  padding: 55px 20px 65px;
+}
+
+.features-container {
+  max-width: 1240px;
+  margin: auto;
+}
+
+.features-heading {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr auto;
+  align-items: center;
+  gap: 30px;
+  margin-bottom: 35px;
+}
+
+.platform-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #e6f7ef;
+  color: #159b68;
+  padding: 8px 14px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 15px;
+}
+
+.green-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #159b68;
+}
+
+.features-heading h2 {
+  color: #142d4a;
+  font-size: 29px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.features-heading > p {
+  color: #718096;
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+.explore-btn {
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+
+  padding: 13px 20px;
+  border-radius: 30px;
+
+  color: #17699f;
+  background: #eef7ff;
+  border: 1px solid #d3e6f6;
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.carousel-wrapper {
+  position: relative;
+}
+
+.feature-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0 70px;
+}
+
+.feature-card {
+  position: relative;
+  min-height: 330px;
+  padding: 25px 21px 35px;
+  overflow: hidden;
+
+  background: white;
+  border: 1px solid #e8edf2;
+  border-radius: 23px;
+
+  display: flex;
+  flex-direction: column;
+
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px #172b4510;
+}
+
+.feature-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-color: #e9edf2;
+}
+
+.feature-tag {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 7px 9px;
+  border-radius: 15px;
+}
+
+.feature-card h3 {
+  color: #182b42;
+  font-size: 16px;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+
+.feature-card p {
+  color: #778396;
+  font-size: 13px;
+  line-height: 1.65;
+  margin-bottom: 20px;
+}
+
+.feature-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: auto;
+}
+
+.feature-bottom-line {
+  height: 4px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+
+.carousel-arrow {
+  width: 43px;
+  height: 43px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+
+  display: grid;
+  place-items: center;
+
+  border: 5px solid white;
+  border-radius: 50%;
+  background: #130d2e;
+  color: white;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.left-arrow {
+  left: 0;
+}
+
+.right-arrow {
+  right: 0;
+}
+
+.carousel-arrow:hover {
+  background: #ff7900;
+}
+
+.features-info {
+  margin-top: 30px;
+  padding: 17px 22px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  border: 1px solid #e5eaf0;
+  border-radius: 18px;
+  background: white;
+}
+
+.info-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #58677b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.info-message strong {
+  color: #26394f;
+}
+
+.bulb {
+  font-size: 25px;
+}
+
+.info-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.info-badges span {
+  padding: 9px 13px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #eff7ff;
+  color: #24669e;
+  white-space: nowrap;
+}
+
+@media(max-width: 1000px) {
+  .features-heading {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .explore-btn {
+    width: fit-content;
+  }
+
+  .feature-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .features-info {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media(max-width: 600px) {
+  .features-heading {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-cards {
+    grid-template-columns: 1fr;
+    padding: 0 30px;
+  }
+
+  .feature-card {
+    min-height: 280px;
+  }
+}

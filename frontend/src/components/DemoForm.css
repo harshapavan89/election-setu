@@ -1,0 +1,128 @@
+
+.demo-form-card {
+  width: 100%;
+  background: #ffffff;
+  padding: 30px;
+  border: 1px solid #e5e9ef;
+  border-radius: 22px;
+  box-shadow: 0 8px 35px rgba(20, 40, 70, 0.05);
+}
+
+.demo-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 750;
+  color: #26384e;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 15px 14px;
+  border: 1px solid #d8dee6;
+  border-radius: 11px;
+  background: white;
+  color: #142c49;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #1764a8;
+  box-shadow: 0 0 0 3px rgba(23, 100, 168, 0.1);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #999fa9;
+}
+
+.character-count {
+  align-self: flex-end;
+  color: #929ba7;
+  font-size: 11px;
+}
+
+.demo-submit-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 30px;
+  background: #102e53;
+  color: white;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease,
+              transform 0.2s ease;
+}
+
+.demo-submit-btn:hover {
+  background: #174a7c;
+  transform: translateY(-2px);
+}
+
+/* Success message */
+
+.form-success {
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+
+.form-success h2 {
+  color: #15945b;
+}
+
+.form-success p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.form-success button {
+  padding: 12px 20px;
+  background: #102e53;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .demo-form-card {
+    padding: 20px 15px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-size: 13px;
+    padding: 13px;
+  }
+}
