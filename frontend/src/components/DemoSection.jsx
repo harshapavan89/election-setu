@@ -41,7 +41,7 @@ const demoBenefits = [
 
 const DemoSection = () => {
   return (
-    <section className="demo-section" id="demo">
+    <section id="demo" className="demo-section">
 
       <div className="demo-container">
 

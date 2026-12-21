@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-
+import { Link } from "react-router-dom";
 import {
   Globe,
   ChevronDown,
@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 
 import { useLanguage } from "../context/LanguageContext";
-
+import FeaturesDropdown from "./FeaturesDropdown";
+import SolutionsDropdown from "./SolutionsDropdown";
 import "./Navbar.css";
 
 const languages = [
@@ -26,15 +27,12 @@ const Navbar = () => {
   const selectedLanguage = languages.find(
     (item) => item.code === language
   );
-
-  const links = [
-    ["home", "#home"],
-    ["updates", "#updates"],
-    ["features", "#features"],
-    ["solutions", "#solutions"],
-    ["resources", "#resources"],
-    ["about", "#about"]
-  ];
+const links = [
+  ["home", "#home"],
+  ["updates", "#updates"],
+  ["resources", "#resources"],
+  ["about", "#about"]
+];
 
   const handleLanguageChange = (code) => {
     setLanguage(code);
@@ -48,25 +46,26 @@ const Navbar = () => {
 
         <a href="#home" className="logo">
           <img
-            src="logo.png"
+            src="/logo.png"
             alt="Election demo logo"
           />
         </a>
 
         <nav className="nav-links">
 
-          {links.map(([key, href]) => (
-            <a key={key} href={href}>
-              {t(key)}
+  <a href="#home">{t("home")}</a>
 
-              {(key === "features" ||
-                key === "solutions") && (
-                <ChevronDown size={14} />
-              )}
-            </a>
-          ))}
+  <a href="#updates">{t("updates")}</a>
 
-        </nav>
+  <FeaturesDropdown />
+
+  <SolutionsDropdown />
+
+  <a href="#resources">{t("resources")}</a>
+
+  <a href="#about">{t("about")}</a>
+
+</nav>
 
         {/* LANGUAGE DROPDOWN */}
 
