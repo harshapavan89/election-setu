@@ -1,0 +1,148 @@
+/* ElectionSetu global stylesheet.
+ *
+ * Tailwind v4 is imported WITHOUT preflight. The marketing pages ported from
+ * the original Vite app bring their own hand-written CSS and depend on the
+ * reset below; Tailwind's preflight would silently restyle them. We therefore
+ * import only the theme and utility layers and keep the original reset.
+ */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* ---------------------------------------------------------------------------
+ * Brand tokens — sampled directly from the screens in
+ * "ElectionSetu app screens.pdf", not guessed.
+ * ------------------------------------------------------------------------ */
+
+@theme {
+  --color-navy: #1b2a4b;
+  --color-navy-900: #121d36;
+  --color-navy-700: #2b3d66;
+  --color-navy-500: #4a5a7d;
+
+  --color-cream: #faf7f0;
+  --color-surface: #ffffff;
+  --color-line: #ece5d8;
+
+  --color-accent: #e6891f;
+  --color-accent-dark: #c2740f;
+  --color-accent-soft: #fcf0da;
+
+  --color-muted: #5b6b84;
+  --color-subtle: #eff0f2;
+
+  --color-green: #207a46;
+  --color-green-soft: #e4f1e7;
+  --color-red: #b3372f;
+  --color-red-soft: #fae5e2;
+  --color-yellow: #c58f13;
+  --color-yellow-soft: #fdefd2;
+  --color-grey: #9aa1b1;
+  --color-grey-soft: #edeef2;
+
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+
+  --font-sans: Poppins, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --spacing-row: 56px;
+  --spacing-appbar: 72px;
+  --spacing-bottomnav: 68px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Base reset — carried over from the original frontend/src/index.css so the
+ * ported marketing pages render exactly as they did under Vite.
+ * ------------------------------------------------------------------------ */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: #ffffff;
+    color: #152b45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  a {
+    cursor: pointer;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* iOS zooms any input smaller than 16px on focus. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * App-zone shell. Scoped to [data-zone="app"] so none of this reaches the
+ * marketing pages.
+ * ------------------------------------------------------------------------ */
+
+@layer base {
+  [data-zone="app"] {
+    background: var(--color-cream);
+    color: var(--color-navy);
+    min-height: 100dvh;
+  }
+
+  /* Preflight is off, so browser defaults survive. The marketing pages were
+     written against those defaults and must keep them; inside the app zone we
+     drop list bullets, which its card lists never want. */
+  [data-zone="app"] ul,
+  [data-zone="app"] ol {
+    list-style: none;
+  }
+
+  [data-zone="app"] ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  [data-zone="app"] ::-webkit-scrollbar-thumb {
+    background: #d8d2c6;
+    border-radius: 3px;
+  }
+}
+
+@layer utilities {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .tap {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}

@@ -1,0 +1,118 @@
+
+.updates-section {
+  padding: 50px 20px;
+  background: #fff;
+}
+
+.updates-container {
+  max-width: 1240px;
+  margin: auto;
+  padding: 35px;
+  border-radius: 25px;
+  background: linear-gradient(
+    120deg,
+    #102c50,
+    #0c315a,
+    #146078
+  );
+
+  color: white;
+
+  display: grid;
+  grid-template-columns: 0.9fr 1.3fr;
+  align-items: center;
+  gap: 35px;
+}
+
+.live-label {
+  display: inline-block;
+  padding: 9px 15px;
+  background: #ffffff20;
+  border: 1px solid #ffffff30;
+  border-radius: 25px;
+  font-size: 13px;
+  margin-bottom: 15px;
+}
+
+.updates-content h2 {
+  font-size: 30px;
+  line-height: 1.35;
+  margin-bottom: 15px;
+}
+
+.updates-content p {
+  color: #d6e1ed;
+  line-height: 1.7;
+}
+
+.updates-buttons {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+.updates-buttons a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.updates-buttons a:first-child {
+  background: #ff7900;
+  padding: 13px 20px;
+  border-radius: 30px;
+}
+
+.election-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.election-card {
+  min-height: 175px;
+  padding: 20px 15px;
+  border: 1px solid #ffffff35;
+  border-radius: 18px;
+  background: #ffffff12;
+}
+
+.election-card.active-card {
+  background: white;
+  color: #142b45;
+  border: 3px solid #ff7900;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.election-card h3 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.election-card p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: inherit;
+}
+
+@media(max-width: 900px) {
+  .updates-container {
+    grid-template-columns: 1fr;
+  }
+
+  .election-cards {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "electionsetu-client",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "build:mobile": "npm run clean:mobile && cross-env BUILD_TARGET=mobile next build",
+    "sync:android": "npm run build:mobile && cap sync android",
+    "apk:debug": "npm run sync:android && node scripts/build-apk.mjs debug",
+    "apk:release": "npm run sync:android && node scripts/build-apk.mjs release",
+    "android:open": "cap open android",
+    "android:run": "npm run sync:android && cap run android",
+    "assets:generate": "capacitor-assets generate --android",
+    "clean:mobile": "node -e \"require('fs').rmSync('mobile-out',{recursive:true,force:true})\"",
+    "check:translit": "node --experimental-strip-types scripts/check-translit.mts"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.11",
+    "@capacitor/keyboard": "^7.0.6",
+    "@capacitor/splash-screen": "^7.0.5",
+    "@capacitor/status-bar": "^7.0.6",
+    "@tanstack/react-query": "^5.62.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.468.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-icons": "^5.7.0",
+    "tailwind-merge": "^2.5.5"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.6.11",
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "cross-env": "^10.1.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.0"
+  }
+}

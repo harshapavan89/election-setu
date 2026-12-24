@@ -1,0 +1,114 @@
+.hero-section {
+  background: #f8fbff;
+  padding: 45px 20px 55px;
+}
+
+.hero-container {
+  max-width: 1240px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  align-items: center;
+  gap: 35px;
+}
+
+.hero-tag {
+  display: inline-block;
+  padding: 10px 17px;
+  border: 1px solid #d3e5f2;
+  background: #edf7ff;
+  color: #17689e;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hero-content h1 {
+  margin: 20px 0;
+  font-size: clamp(44px, 4vw, 58px);
+  line-height: 1.05;
+  font-weight: 800;
+  color: #132b46;
+}
+
+.orange {
+  color: #f47700;
+}
+
+.green {
+  color: #159b68;
+}
+
+.hero-content > p {
+  color: #64748b;
+  line-height: 1.65;
+  font-size: 17px;
+  max-width: 500px;
+}
+
+.hero-benefits {
+  display: flex;
+  gap: 22px;
+  margin: 35px 0;
+}
+
+.hero-benefits div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.hero-benefits svg {
+  color: #ed7b27;
+  width: 35px;
+  height: 35px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.start-btn,
+.watch-btn {
+  padding: 14px 24px;
+  border-radius: 35px;
+  text-decoration: none;
+  font-weight: 700;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.start-btn {
+  color: white;
+  background: #ff7900;
+}
+
+.watch-btn {
+  color: #142c47;
+  border: 1px solid #d5dce4;
+  background: white;
+}
+
+.hero-image img {
+  width: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+@media(max-width: 850px) {
+  .hero-container {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-image {
+    order: -1;
+  }
+
+  .hero-content h1 {
+    font-size: 44px;
+  }
+}

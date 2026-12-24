@@ -1,0 +1,154 @@
+
+.website-footer {
+  background: #101e35;
+  color: white;
+  padding: 65px 20px 0;
+}
+
+.footer-container {
+  max-width: 1250px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.2fr 1.3fr;
+  gap: 45px;
+  padding-bottom: 55px;
+}
+
+.footer-logo {
+  font-size: 29px;
+  color: white;
+  margin-bottom: 18px;
+}
+
+.footer-logo span {
+  color: #ff8200;
+}
+
+.footer-brand p {
+  max-width: 300px;
+  color: #a9b5c7;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.footer-socials {
+  display: flex;
+  gap: 12px;
+  margin-top: 23px;
+}
+
+.footer-socials a {
+  width: 37px;
+  height: 37px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #40516a;
+  border-radius: 50%;
+  color: white;
+  transition: 0.2s;
+}
+
+.footer-socials a svg {
+  width: 17px;
+}
+
+.footer-socials a:hover {
+  background: #ff8200;
+  border-color: #ff8200;
+}
+
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.footer-column h3 {
+  color: white;
+  font-size: 17px;
+  margin-bottom: 9px;
+}
+
+.footer-column > a {
+  color: #a9b5c7;
+  font-size: 13px;
+  text-decoration: none;
+  transition: 0.2s;
+}
+
+.footer-column > a:hover {
+  color: #ff9a38;
+  padding-left: 4px;
+}
+
+.footer-contact p {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #a9b5c7;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.footer-contact p svg {
+  color: #ff922f;
+  flex-shrink: 0;
+}
+
+.footer-contact .footer-demo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #ff922f;
+  font-weight: 750;
+  margin-top: 5px;
+}
+
+.footer-bottom {
+  max-width: 1250px;
+  margin: auto;
+  border-top: 1px solid #34435a;
+  padding: 23px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.footer-bottom p,
+.footer-bottom a {
+  color: #a9b5c7;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.footer-bottom div {
+  display: flex;
+  gap: 20px;
+}
+
+.footer-bottom a:hover {
+  color: white;
+}
+
+@media (max-width: 900px) {
+  .footer-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .website-footer {
+    padding: 45px 20px 0;
+  }
+
+  .footer-container {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+  }
+}

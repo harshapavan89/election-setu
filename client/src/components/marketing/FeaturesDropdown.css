@@ -1,0 +1,134 @@
+
+.nav-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 10px;
+  border: none;
+  background: transparent;
+  color: #17243b;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.dropdown-arrow {
+  transition: transform 0.25s ease;
+}
+
+.dropdown-arrow.active {
+  transform: rotate(180deg);
+}
+
+.nav-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 450px;
+  max-height: 620px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 12px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.16);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  animation: dropdownAppear 0.2s ease;
+}
+
+@keyframes dropdownAppear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.nav-dropdown-list {
+  overflow-y: auto;
+  max-height: 540px;
+  scrollbar-width: thin;
+  scrollbar-color: #999 #f1f1f1;
+}
+
+.nav-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.nav-dropdown-item:hover {
+  background: #f3f7fc;
+}
+
+.nav-dropdown-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eff6ff;
+  border-radius: 12px;
+  font-size: 21px;
+}
+
+.nav-dropdown-content h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 750;
+  color: #17243b;
+}
+
+.nav-dropdown-content p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #667085;
+  font-weight: 600;
+}
+
+.nav-dropdown-footer {
+  display: block;
+  padding: 15px 12px 8px;
+  margin-top: 6px;
+  border-top: 1px solid #eeeeee;
+  color: #ed7200;
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.nav-dropdown-footer:hover {
+  color: #c85b00;
+}
+
+@media (max-width: 768px) {
+  .nav-dropdown-menu {
+    position: fixed;
+    top: 75px;
+    left: 50%;
+    width: min(450px, calc(100vw - 24px));
+    max-height: calc(100vh - 100px);
+  }
+
+  .nav-dropdown-list {
+    max-height: calc(100vh - 180px);
+  }
+}

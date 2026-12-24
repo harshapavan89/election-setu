@@ -1,0 +1,29 @@
+node_modules/
+.env
+.env.local
+*.log
+
+# Next.js
+.next/
+out/
+*.tsbuildinfo
+
+# Android build target
+client/mobile-out/
+client/dist-apk/
+client/android/.gradle/
+client/android/build/
+client/android/app/build/
+client/android/local.properties
+client/android/app/src/main/assets/public/
+client/android/capacitor-cordova-android-plugins/
+
+# Server build output
+server/dist/
+server/uploads/
+
+# Android release signing — never commit these. Losing them means you can
+# never update an installed app; committing them lets anyone forge it.
+client/android/keystore.properties
+client/android/*.jks
+client/android/*.keystore

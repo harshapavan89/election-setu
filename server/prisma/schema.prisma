@@ -1,0 +1,1044 @@
+// ElectionSetu — PostgreSQL schema
+// Phase 2 deliverable. Migrations are generated in Phase 5.
+//
+// Conventions used throughout:
+//   * Every tenant-owned row carries organizationId. There is no global voter table.
+//   * Table names are snake_case plural via @@map; Prisma models stay PascalCase.
+//   * createdAt / updatedAt on every mutable table.
+//   * deletedAt (soft delete) only where history matters — never on audit_logs,
+//     messages or payments, which are append-only by design.
+//   * Money is stored in paise as Int. Never Float.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// ENUMS
+// ---------------------------------------------------------------------------
+
+enum RoleName {
+  SUPER_ADMIN // platform staff; organizationId is null
+  ORG_OWNER   // the candidate who owns the campaign
+  MANAGER     // supervises a set of wards
+  SUB_ID      // field worker, scoped to ward/mohalla
+}
+
+enum UserStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum VoterTag {
+  GREEN    // समर्थक
+  RED      // विरोधी
+  YELLOW   // अनिश्चित
+  UNTAGGED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  UNKNOWN
+}
+
+enum PlanTier {
+  WARDPANCH
+  SARPANCH
+  ASSEMBLY
+  CUSTOM
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  EXPIRED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum FileKind {
+  VOTER_PDF
+  POSTER_SOURCE
+  POSTER_OUTPUT
+  SLIP_PDF
+  BALLOT_PDF
+  AVATAR
+  CONSENT_EVIDENCE
+}
+
+enum FileStatus {
+  UPLOADING
+  SCANNING
+  READY
+  QUARANTINED
+  DELETED
+}
+
+enum ImportStatus {
+  UPLOADED
+  PARSING
+  AWAITING_REVIEW
+  COMMITTING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum ImportRowStatus {
+  VALID
+  INVALID
+  DUPLICATE
+  CORRECTED
+  IMPORTED
+  SKIPPED
+}
+
+enum ConversationType {
+  DIRECT
+  GROUP
+}
+
+enum NotificationType {
+  MESSAGE
+  IMPORT
+  SUBSCRIPTION
+  SYSTEM
+}
+
+enum PosterStatus {
+  DRAFT
+  GENERATING
+  READY
+  FAILED
+}
+
+enum PosterTemplateKind {
+  CANDIDATE_PROFILE
+  DEVELOPMENT_WORK
+  FAMILY_SUPPORTERS
+  EVENT
+}
+
+enum SlipBatchStatus {
+  QUEUED
+  GENERATING
+  READY
+  FAILED
+}
+
+enum PersonRelation {
+  SPOUSE
+  PARENT
+  CHILD
+  SIBLING
+  SUPPORTER
+  OTHER
+}
+
+enum ConsentPurpose {
+  STORE_CONTACT
+  DISPLAY_ON_POSTER
+  CAMPAIGN_CONTACT
+}
+
+enum ConsentStatus {
+  GRANTED
+  REVOKED
+  EXPIRED
+}
+
+enum InquiryStatus {
+  PENDING
+  CONTACTED
+  COMPLETED
+}
+
+// ---------------------------------------------------------------------------
+// TENANCY & IDENTITY
+// ---------------------------------------------------------------------------
+
+/// One campaign = one Organization. Every tenant row hangs off this.
+model Organization {
+  id            String    @id @default(uuid()) @db.Uuid
+  name          String    @db.VarChar(160)
+  slug          String    @unique @db.VarChar(80)
+  constituency  String?   @db.VarChar(160)
+  state         String?   @db.VarChar(80)
+  district      String?   @db.VarChar(80)
+  logoFileId    String?   @db.Uuid
+  defaultLocale String    @default("hi") @db.VarChar(5)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  logoFile          UploadedFile?      @relation("OrgLogo", fields: [logoFileId], references: [id], onDelete: SetNull)
+  users             User[]
+  userRoles         UserRole[]
+  wards             Ward[]
+  mohallas          Mohalla[]
+  voters            Voter[]
+  voterRecords      VoterRecord[]
+  additionalPeople  AdditionalPerson[]
+  consentRecords    ConsentRecord[]
+  teams             Team[]
+  managers          Manager[]
+  conversations     Conversation[]
+  messages          Message[]
+  subscriptions     Subscription[]
+  payments          Payment[]
+  notifications     Notification[]
+  electionBooths    ElectionBooth[]
+  electionSetting   ElectionSetting?
+  uploadedFiles     UploadedFile[]     @relation("OrgFiles")
+  voterImports      VoterImport[]
+  generatedPosters  GeneratedPoster[]
+  voterSlipBatches  VoterSlipBatch[]
+  voterSlips        VoterSlip[]
+  auditLogs         AuditLog[]
+
+  @@index([deletedAt])
+  @@map("organizations")
+}
+
+/// Authentication identity. A user belongs to exactly one organization,
+/// except SUPER_ADMIN whose organizationId is null.
+model User {
+  id              String     @id @default(uuid()) @db.Uuid
+  organizationId  String?    @db.Uuid
+  fullName        String     @db.VarChar(120)
+  mobile          String     @db.VarChar(15)
+  email           String?    @db.VarChar(160)
+  /// argon2id hash of the password. Never a plain PIN, never reversible.
+  passwordHash    String?    @db.VarChar(255)
+  /// argon2id hash of the 4/6-digit field-worker MPIN.
+  mpinHash        String?    @db.VarChar(255)
+  mpinSetAt       DateTime?
+  avatarFileId    String?    @db.Uuid
+  locale          String     @default("hi") @db.VarChar(5)
+  status          UserStatus @default(INVITED)
+  biometricEnabled Boolean   @default(false)
+  notificationsEnabled Boolean @default(true)
+  lastLoginAt     DateTime?
+  failedLoginCount Int       @default(0)
+  lockedUntil     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime?
+
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  avatarFile     UploadedFile? @relation("UserAvatar", fields: [avatarFileId], references: [id], onDelete: SetNull)
+  roles          UserRole[]
+  managerProfile Manager?
+  teamMemberships TeamMember[]
+  refreshTokens  RefreshToken[]
+  invitesSent    Invitation[]  @relation("InviteCreatedBy")
+  invite         Invitation?
+  uploadedFiles  UploadedFile[] @relation("FileUploader")
+  voterImports   VoterImport[]
+  taggedRecords  VoterRecord[]  @relation("RecordTaggedBy")
+  generatedPosters GeneratedPoster[]
+  voterSlipBatches VoterSlipBatch[]
+  conversationsAsAdmin Conversation[] @relation("ConversationAdmin")
+  conversationsAsMember Conversation[] @relation("ConversationMember")
+  participations ConversationParticipant[]
+  messages       Message[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+
+  /// A mobile number identifies one person inside one campaign, not globally:
+  /// the same worker may hold a Sub-ID in two different campaigns.
+  @@unique([organizationId, mobile])
+  @@index([organizationId, status])
+  @@index([mobile])
+  @@map("users")
+}
+
+/// RBAC. A user may hold several roles, and a role may be scoped to one ward
+/// (a Sub-ID assigned to Ward 14) or left unscoped (an ORG_OWNER).
+model UserRole {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String?  @db.Uuid
+  userId         String   @db.Uuid
+  role           RoleName
+  wardId         String?  @db.Uuid
+  mohallaId      String?  @db.Uuid
+  /// Fine-grained overrides, e.g. {"voters.tag": true, "voters.export": false}.
+  permissions    Json     @default("{}")
+  grantedById    String?  @db.Uuid
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  revokedAt      DateTime?
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ward         Ward?         @relation(fields: [wardId], references: [id], onDelete: Cascade)
+  mohalla      Mohalla?      @relation(fields: [mohallaId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role, wardId, mohallaId])
+  @@index([organizationId, role])
+  @@index([userId, revokedAt])
+  @@map("user_roles")
+}
+
+/// Rotating refresh tokens. Only the SHA-256 hash is stored.
+model RefreshToken {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  tokenHash   String    @unique @db.VarChar(64)
+  /// Links a rotated token to the one it replaced, so reuse of an old token
+  /// can be detected and the whole family revoked.
+  familyId    String    @db.Uuid
+  replacedById String?  @db.Uuid
+  userAgent   String?   @db.VarChar(255)
+  ipAddress   String?   @db.VarChar(45)
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+/// Sub-ID / Manager invitation. The token is hashed; the plain value is only
+/// ever sent once, by SMS, and is never logged.
+model Invitation {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  userId         String    @unique @db.Uuid
+  tokenHash      String    @unique @db.VarChar(64)
+  createdById    String    @db.Uuid
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdBy User @relation("InviteCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@map("invitations")
+}
+
+// ---------------------------------------------------------------------------
+// GEOGRAPHY
+// ---------------------------------------------------------------------------
+
+model Ward {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  number         String    @db.VarChar(20)
+  name           String    @db.VarChar(160)
+  nameHi         String?   @db.VarChar(160)
+  /// Denormalised counters kept in step by the same transaction that writes
+  /// voter_records. Dashboard reads these; it never counts 722 rows per card.
+  voterCount     Int       @default(0)
+  greenCount     Int       @default(0)
+  redCount       Int       @default(0)
+  yellowCount    Int       @default(0)
+  untaggedCount  Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  mohallas     Mohalla[]
+  voters       Voter[]
+  booths       ElectionBooth[]
+  userRoles    UserRole[]
+  teams        Team[]
+  managerWards ManagerWard[]
+  slipBatches  VoterSlipBatch[]
+
+  @@unique([organizationId, number])
+  @@index([organizationId, deletedAt])
+  @@map("wards")
+}
+
+model Mohalla {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  wardId         String    @db.Uuid
+  name           String    @db.VarChar(160)
+  nameHi         String?   @db.VarChar(160)
+  voterCount     Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ward         Ward         @relation(fields: [wardId], references: [id], onDelete: Cascade)
+  voters       Voter[]
+  userRoles    UserRole[]
+
+  @@unique([wardId, name])
+  @@index([organizationId])
+  @@map("mohallas")
+}
+
+// ---------------------------------------------------------------------------
+// VOTERS
+// ---------------------------------------------------------------------------
+
+/// The electoral-roll fact, as imported from the official PDF. Treated as
+/// read-mostly: re-importing a corrected roll updates this row and leaves the
+/// campaign's own classification in voter_records untouched.
+model Voter {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  wardId         String    @db.Uuid
+  mohallaId      String?   @db.Uuid
+  importId       String?   @db.Uuid
+  serialNo       Int
+  name           String    @db.VarChar(160)
+  nameEn         String?   @db.VarChar(160)
+  relationType   String?   @db.VarChar(20) // पिता / पति
+  relationName   String    @db.VarChar(160) // father's or husband's name
+  houseNo        String?   @db.VarChar(40)
+  age            Int?
+  gender         Gender    @default(UNKNOWN)
+  epicNumber     String?   @db.VarChar(24)
+  /// Script-agnostic search keys, written by utils/translit.ts on every
+  /// insert and update. A roll is in Devanagari or Telugu but workers type
+  /// on a Latin keyboard, so "Ramesh" has to find "रमेश"; SQL `contains`
+  /// cannot transliterate, so the comparable form is stored alongside.
+  nameKey          String  @default("") @db.VarChar(160)
+  relationNameKey  String  @default("") @db.VarChar(160)
+  boothId        String?   @db.Uuid
+  /// SHA-256 of (wardId|serialNo|name|relationName), used for duplicate
+  /// detection during import without comparing raw PII row by row.
+  dedupeHash     String    @db.VarChar(64)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ward         Ward           @relation(fields: [wardId], references: [id], onDelete: Cascade)
+  mohalla      Mohalla?       @relation(fields: [mohallaId], references: [id], onDelete: SetNull)
+  booth        ElectionBooth? @relation(fields: [boothId], references: [id], onDelete: SetNull)
+  import       VoterImport?   @relation(fields: [importId], references: [id], onDelete: SetNull)
+  record       VoterRecord?
+  slips        VoterSlip[]
+  people       AdditionalPerson[]
+
+  @@unique([wardId, serialNo])
+  @@unique([organizationId, dedupeHash])
+  @@index([organizationId, wardId, mohallaId])
+  @@index([organizationId, name])
+  @@index([organizationId, relationName])
+  @@index([organizationId, nameKey])
+  @@index([organizationId, relationNameKey])
+  @@map("voters")
+  // A raw migration in Phase 5 adds pg_trgm GIN indexes on name,
+  // relation_name and the two *_key columns, so ILIKE '%rmes%' stays fast
+  // at 5000+ rows per ward.
+}
+
+/// The campaign's own data about a voter: the political classification, notes
+/// and any contact detail the campaign collected itself. Split from `voters`
+/// so that (a) the sensitive field is one table that can be permission-gated
+/// and audited on its own, and (b) a roll re-import never overwrites it.
+model VoterRecord {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  voterId        String    @unique @db.Uuid
+  tag            VoterTag  @default(UNTAGGED)
+  taggedById     String?   @db.Uuid
+  taggedAt       DateTime?
+  /// Only present where the campaign collected it directly and lawfully.
+  /// Never populated from the electoral roll.
+  mobile         String?   @db.VarChar(15)
+  note           String?   @db.VarChar(1000)
+  isFavourite    Boolean   @default(false)
+  lastVisitedAt  DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  voter        Voter        @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  taggedBy     User?        @relation("RecordTaggedBy", fields: [taggedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, tag])
+  @@map("voter_records")
+}
+
+/// Module 3: family members and supporters added by the campaign. These are
+/// NOT on the electoral roll, so each one needs a consent record before any
+/// contact detail is stored or shown on a poster.
+model AdditionalPerson {
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @db.Uuid
+  linkedVoterId  String?        @db.Uuid
+  fullName       String         @db.VarChar(160)
+  relation       PersonRelation @default(OTHER)
+  mobile         String?        @db.VarChar(15)
+  photoFileId    String?        @db.Uuid
+  note           String?        @db.VarChar(500)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  linkedVoter  Voter?          @relation(fields: [linkedVoterId], references: [id], onDelete: SetNull)
+  photoFile    UploadedFile?   @relation("PersonPhoto", fields: [photoFileId], references: [id], onDelete: SetNull)
+  consents     ConsentRecord[]
+
+  @@index([organizationId, deletedAt])
+  @@map("additional_people")
+}
+
+/// Append-only consent ledger. A revocation is a new row, never an update,
+/// so the history of what was permitted when is always reconstructable.
+model ConsentRecord {
+  id                 String         @id @default(uuid()) @db.Uuid
+  organizationId     String         @db.Uuid
+  additionalPersonId String?        @db.Uuid
+  purpose            ConsentPurpose
+  status             ConsentStatus  @default(GRANTED)
+  /// Free text describing how consent was obtained (in person, signed form…).
+  method             String?        @db.VarChar(255)
+  evidenceFileId     String?        @db.Uuid
+  capturedById       String?        @db.Uuid
+  grantedAt          DateTime       @default(now())
+  expiresAt          DateTime?
+  revokedAt          DateTime?
+  createdAt          DateTime       @default(now())
+
+  organization     Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  additionalPerson AdditionalPerson? @relation(fields: [additionalPersonId], references: [id], onDelete: Cascade)
+  evidenceFile     UploadedFile?     @relation("ConsentEvidence", fields: [evidenceFileId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, purpose, status])
+  @@index([additionalPersonId])
+  @@map("consent_records")
+}
+
+// ---------------------------------------------------------------------------
+// PDF IMPORT
+// ---------------------------------------------------------------------------
+
+/// One upload of an electoral-roll PDF. Rows land in voter_import_rows first
+/// and are only copied into `voters` when the user confirms the preview.
+model VoterImport {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  fileId         String       @db.Uuid
+  uploadedById   String       @db.Uuid
+  wardNumber     String?      @db.VarChar(20)
+  status         ImportStatus @default(UPLOADED)
+  totalRows      Int          @default(0)
+  validRows      Int          @default(0)
+  invalidRows    Int          @default(0)
+  duplicateRows  Int          @default(0)
+  importedRows   Int          @default(0)
+  errorMessage   String?      @db.VarChar(1000)
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  file         UploadedFile     @relation("ImportSource", fields: [fileId], references: [id], onDelete: Restrict)
+  uploadedBy   User             @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  rows         VoterImportRow[]
+  voters       Voter[]
+
+  @@index([organizationId, status])
+  @@map("voter_imports")
+}
+
+model VoterImportRow {
+  id          String          @id @default(uuid()) @db.Uuid
+  importId    String          @db.Uuid
+  rowNumber   Int
+  /// Raw parsed fields exactly as extracted, before correction.
+  rawData     Json
+  /// User corrections applied in the preview screen.
+  correctedData Json?
+  status      ImportRowStatus @default(VALID)
+  errors      Json            @default("[]")
+  duplicateOfVoterId String?  @db.Uuid
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  import VoterImport @relation(fields: [importId], references: [id], onDelete: Cascade)
+
+  @@unique([importId, rowNumber])
+  @@index([importId, status])
+  @@map("voter_import_rows")
+}
+
+// ---------------------------------------------------------------------------
+// TEAM
+// ---------------------------------------------------------------------------
+
+model Team {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  name           String    @db.VarChar(120)
+  wardId         String?   @db.Uuid
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ward         Ward?        @relation(fields: [wardId], references: [id], onDelete: SetNull)
+  members      TeamMember[]
+
+  @@unique([organizationId, name])
+  @@map("teams")
+}
+
+model TeamMember {
+  id        String    @id @default(uuid()) @db.Uuid
+  teamId    String    @db.Uuid
+  userId    String    @db.Uuid
+  /// Plain-language duty shown in the UI, e.g. "बूथ 4 — door to door".
+  duty      String?   @db.VarChar(255)
+  joinedAt  DateTime  @default(now())
+  leftAt    DateTime?
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+  @@map("team_members")
+}
+
+/// Profile extension for a user holding the MANAGER role. Kept as its own
+/// table (rather than columns on users) because only managers have these
+/// fields and the PDF gives Managers their own screen and ward assignments.
+model Manager {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  userId         String    @unique @db.Uuid
+  designation    String?   @db.VarChar(120)
+  responsibility String?   @db.VarChar(500)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wards        ManagerWard[]
+
+  @@index([organizationId, deletedAt])
+  @@map("managers")
+}
+
+model ManagerWard {
+  managerId  String   @db.Uuid
+  wardId     String   @db.Uuid
+  assignedAt DateTime @default(now())
+
+  manager Manager @relation(fields: [managerId], references: [id], onDelete: Cascade)
+  ward    Ward    @relation(fields: [wardId], references: [id], onDelete: Cascade)
+
+  @@id([managerId, wardId])
+  @@map("manager_wards")
+}
+
+// ---------------------------------------------------------------------------
+// QUERIES / CHAT
+// ---------------------------------------------------------------------------
+
+/// A DIRECT conversation is the admin↔Sub-ID thread from the PDF. adminId and
+/// memberId are denormalised onto the row so "the thread between these two"
+/// is a single unique lookup rather than a join over participants.
+model Conversation {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  type           ConversationType @default(DIRECT)
+  title          String?          @db.VarChar(160)
+  adminId        String?          @db.Uuid
+  memberId       String?          @db.Uuid
+  lastMessageAt  DateTime?
+  lastMessageText String?         @db.VarChar(200)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  admin        User?                     @relation("ConversationAdmin", fields: [adminId], references: [id], onDelete: SetNull)
+  member       User?                     @relation("ConversationMember", fields: [memberId], references: [id], onDelete: SetNull)
+  participants ConversationParticipant[]
+  messages     Message[]
+
+  @@unique([organizationId, adminId, memberId])
+  @@index([organizationId, lastMessageAt])
+  @@map("conversations")
+}
+
+model ConversationParticipant {
+  id             String    @id @default(uuid()) @db.Uuid
+  conversationId String    @db.Uuid
+  userId         String    @db.Uuid
+  /// Unread count is derived: messages where createdAt > lastReadAt.
+  lastReadAt     DateTime?
+  mutedUntil     DateTime?
+  joinedAt       DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId])
+  @@map("conversation_participants")
+}
+
+/// Append-only. Editing is not offered; deletion is a tombstone flag.
+model Message {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  conversationId String    @db.Uuid
+  senderId       String    @db.Uuid
+  body           String    @db.VarChar(4000)
+  attachmentId   String?   @db.Uuid
+  /// Client-generated id, so an optimistic bubble can be reconciled with the
+  /// server echo and a retried send never duplicates.
+  clientNonce    String?   @db.VarChar(64)
+  deliveredAt    DateTime?
+  isDeleted      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  conversation Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User          @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  attachment   UploadedFile? @relation("MessageAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+
+  @@unique([conversationId, clientNonce])
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+// ---------------------------------------------------------------------------
+// CREATIVE STUDIO
+// ---------------------------------------------------------------------------
+
+/// Seeded reference data, shared by all organizations. Not tenant-owned.
+model PosterTemplate {
+  id            String             @id @default(uuid()) @db.Uuid
+  slug          String             @unique @db.VarChar(60)
+  kind          PosterTemplateKind
+  nameEn        String             @db.VarChar(120)
+  nameHi        String             @db.VarChar(120)
+  descriptionEn String?            @db.VarChar(400)
+  descriptionHi String?            @db.VarChar(400)
+  /// Declares the fields the form renders and validates, so adding a template
+  /// is a data change rather than a frontend release.
+  fieldSchema   Json               @default("{}")
+  previewUrl    String?            @db.VarChar(500)
+  sortOrder     Int                @default(0)
+  isActive      Boolean            @default(true)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  posters GeneratedPoster[]
+
+  @@map("poster_templates")
+}
+
+model GeneratedPoster {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  templateId     String       @db.Uuid
+  createdById    String       @db.Uuid
+  title          String?      @db.VarChar(160)
+  /// Exactly what the user typed. Nothing is inferred or embellished here.
+  inputs         Json         @default("{}")
+  sourceFileId   String?      @db.Uuid
+  outputFileId   String?      @db.Uuid
+  provider       String?      @db.VarChar(60)
+  status         PosterStatus @default(DRAFT)
+  errorMessage   String?      @db.VarChar(500)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  template     PosterTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  createdBy    User           @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  sourceFile   UploadedFile?  @relation("PosterSource", fields: [sourceFileId], references: [id], onDelete: SetNull)
+  outputFile   UploadedFile?  @relation("PosterOutput", fields: [outputFileId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@map("generated_posters")
+}
+
+/// A print run. Holds the candidate branding once, instead of repeating it on
+/// every one of 5,000 slips.
+model VoterSlipBatch {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  wardId         String?         @db.Uuid
+  createdById    String          @db.Uuid
+  name           String          @db.VarChar(160)
+  candidateName  String?         @db.VarChar(160)
+  partyName      String?         @db.VarChar(160)
+  symbolFileId   String?         @db.Uuid
+  slogan         String?         @db.VarChar(200)
+  status         SlipBatchStatus @default(QUEUED)
+  slipCount      Int             @default(0)
+  outputFileId   String?         @db.Uuid
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ward         Ward?         @relation(fields: [wardId], references: [id], onDelete: SetNull)
+  createdBy    User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  symbolFile   UploadedFile? @relation("SlipSymbol", fields: [symbolFileId], references: [id], onDelete: SetNull)
+  outputFile   UploadedFile? @relation("SlipOutput", fields: [outputFileId], references: [id], onDelete: SetNull)
+  slips        VoterSlip[]
+
+  @@index([organizationId, createdAt])
+  @@map("voter_slip_batches")
+}
+
+model VoterSlip {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  batchId        String   @db.Uuid
+  voterId        String   @db.Uuid
+  boothId        String?  @db.Uuid
+  /// A frozen copy of only the fields printed on the slip, so a later roll
+  /// correction never makes a printed slip disagree with the database.
+  printedData    Json     @default("{}")
+  printedAt      DateTime?
+  createdAt      DateTime @default(now())
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  batch        VoterSlipBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  voter        Voter          @relation(fields: [voterId], references: [id], onDelete: Cascade)
+  booth        ElectionBooth? @relation(fields: [boothId], references: [id], onDelete: SetNull)
+
+  @@unique([batchId, voterId])
+  @@index([organizationId])
+  @@map("voter_slips")
+}
+
+// ---------------------------------------------------------------------------
+// BILLING
+// ---------------------------------------------------------------------------
+
+model Subscription {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @db.Uuid
+  plan           PlanTier
+  planLabel      String             @db.VarChar(120) // "Sarpanch Testing"
+  status         SubscriptionStatus @default(TRIALING)
+  wardLimit      Int                @default(1)
+  voterLimit     Int?
+  subIdLimit     Int                @default(5)
+  startsAt       DateTime           @default(now())
+  expiresAt      DateTime
+  cancelledAt    DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  payments     Payment[]
+
+  @@index([organizationId, status])
+  @@index([expiresAt])
+  @@map("subscriptions")
+}
+
+/// Append-only financial record.
+model Payment {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @db.Uuid
+  subscriptionId String?       @db.Uuid
+  /// Paise. 49900 = ₹499.00.
+  amountPaise    Int
+  currency       String        @default("INR") @db.VarChar(3)
+  status         PaymentStatus @default(PENDING)
+  provider       String?       @db.VarChar(60)
+  providerRef    String?       @db.VarChar(160)
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerRef])
+  @@index([organizationId, status])
+  @@map("payments")
+}
+
+// ---------------------------------------------------------------------------
+// ELECTION CONFIG
+// ---------------------------------------------------------------------------
+
+model ElectionBooth {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  wardId         String    @db.Uuid
+  number         String?   @db.VarChar(20)
+  name           String    @db.VarChar(200)
+  roomNo         String?   @db.VarChar(40)
+  address        String?   @db.VarChar(400)
+  pollingDate    DateTime? @db.Date
+  startTime      String?   @db.VarChar(5) // "07:00"
+  endTime        String?   @db.VarChar(5) // "17:00"
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ward         Ward         @relation(fields: [wardId], references: [id], onDelete: Cascade)
+  voters       Voter[]
+  slips        VoterSlip[]
+
+  @@unique([wardId, number])
+  @@index([organizationId])
+  @@map("election_booths")
+}
+
+/// One row per organization. Holds the campaign-wide election settings.
+model ElectionSetting {
+  id               String    @id @default(uuid()) @db.Uuid
+  organizationId   String    @unique @db.Uuid
+  electionName     String?   @db.VarChar(200)
+  electionLevel    String?   @db.VarChar(80)
+  electionDate     DateTime? @db.Date
+  resultDate       DateTime? @db.Date
+  defaultStartTime String?   @db.VarChar(5)
+  defaultEndTime   String?   @db.VarChar(5)
+  candidateName    String?   @db.VarChar(160)
+  partyName        String?   @db.VarChar(160)
+  symbolFileId     String?   @db.Uuid
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  symbolFile   UploadedFile? @relation("ElectionSymbol", fields: [symbolFileId], references: [id], onDelete: SetNull)
+
+  @@map("election_settings")
+}
+
+// ---------------------------------------------------------------------------
+// FILES, NOTIFICATIONS, AUDIT
+// ---------------------------------------------------------------------------
+
+/// Every upload in the system. Files are never served from a public path:
+/// the API issues short-lived signed URLs after an authorization check.
+model UploadedFile {
+  id             String     @id @default(uuid()) @db.Uuid
+  organizationId String?    @db.Uuid
+  uploadedById   String?    @db.Uuid
+  kind           FileKind
+  originalName   String     @db.VarChar(255)
+  storageKey     String     @unique @db.VarChar(500)
+  mimeType       String     @db.VarChar(120)
+  sizeBytes      Int
+  checksum       String?    @db.VarChar(64)
+  status         FileStatus @default(UPLOADING)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization? @relation("OrgFiles", fields: [organizationId], references: [id], onDelete: Cascade)
+  uploadedBy   User?         @relation("FileUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  orgLogos        Organization[]     @relation("OrgLogo")
+  userAvatars     User[]             @relation("UserAvatar")
+  personPhotos    AdditionalPerson[] @relation("PersonPhoto")
+  consentEvidence ConsentRecord[]    @relation("ConsentEvidence")
+  importSources   VoterImport[]      @relation("ImportSource")
+  posterSources   GeneratedPoster[]  @relation("PosterSource")
+  posterOutputs   GeneratedPoster[]  @relation("PosterOutput")
+  slipSymbols     VoterSlipBatch[]   @relation("SlipSymbol")
+  slipOutputs     VoterSlipBatch[]   @relation("SlipOutput")
+  electionSymbols ElectionSetting[]  @relation("ElectionSymbol")
+  messageAttachments Message[]       @relation("MessageAttachment")
+
+  @@index([organizationId, kind])
+  @@map("uploaded_files")
+}
+
+model Notification {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String?          @db.Uuid
+  userId         String           @db.Uuid
+  type           NotificationType @default(SYSTEM)
+  title          String           @db.VarChar(200)
+  body           String?          @db.VarChar(600)
+  /// Deep link target, e.g. {"route":"/team/queries/abc"}.
+  data           Json             @default("{}")
+  readAt         DateTime?
+  createdAt      DateTime         @default(now())
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+/// Append-only. No updatedAt, no deletedAt — rows are never changed or removed.
+/// Every read of a voter's classification and every export writes one row.
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String?  @db.Uuid
+  actorId        String?  @db.Uuid
+  action         String   @db.VarChar(80)  // "voter.tag.update", "voters.export"
+  entityType     String?  @db.VarChar(60)
+  entityId       String?  @db.Uuid
+  /// { before, after } for mutations; { filters, count } for bulk reads.
+  metadata       Json     @default("{}")
+  ipAddress      String?  @db.VarChar(45)
+  userAgent      String?  @db.VarChar(255)
+  createdAt      DateTime @default(now())
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  actor        User?         @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------------
+// MARKETING SITE (migrated from MongoDB)
+// ---------------------------------------------------------------------------
+
+/// The existing Inquiry collection, moved to Postgres unchanged in shape.
+/// Not tenant-owned: these are leads, created before any organization exists.
+model Inquiry {
+  id            String        @id @default(uuid()) @db.Uuid
+  name          String        @db.VarChar(100)
+  mobile        String        @db.VarChar(15)
+  electionLevel String?       @db.VarChar(80)
+  state         String        @db.VarChar(80)
+  district      String?       @db.VarChar(100)
+  message       String?       @db.VarChar(1000)
+  status        InquiryStatus @default(PENDING)
+  /// Set when a lead is converted, so sales can see which org came from where.
+  convertedOrganizationId String? @db.Uuid
+  legacyMongoId String?       @unique @db.VarChar(24)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@map("inquiries")
+}

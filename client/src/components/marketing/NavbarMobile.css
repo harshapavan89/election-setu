@@ -1,0 +1,80 @@
+/* Additions to the ported navbar: an "Open App" call to action and the
+   mobile drawer the original design did not have. Kept in a separate file so
+   Navbar.css stays exactly as it was. */
+
+.navbar-app-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  margin-left: 12px;
+  border-radius: 10px;
+  background: #e6891f;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  transition: background 0.18s ease;
+}
+
+.navbar-app-btn:hover {
+  background: #c2740f;
+}
+
+.navbar-burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-left: 8px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #152b45;
+  cursor: pointer;
+}
+
+.navbar-drawer {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .navbar-burger {
+    display: inline-flex;
+  }
+
+  .navbar-app-btn {
+    display: none;
+  }
+
+  .navbar-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 20px 18px;
+    border-top: 1px solid #eceef3;
+    background: #ffffff;
+  }
+
+  .navbar-drawer a {
+    padding: 14px 4px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #152b45;
+    border-bottom: 1px solid #f3f4f7;
+  }
+
+  .navbar-drawer a:last-child {
+    border-bottom: none;
+  }
+
+  .navbar-drawer-cta {
+    margin-top: 10px;
+    border-radius: 10px;
+    background: #e6891f;
+    color: #ffffff !important;
+    text-align: center;
+    font-weight: 600;
+  }
+}
