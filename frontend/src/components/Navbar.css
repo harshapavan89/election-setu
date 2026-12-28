@@ -15,11 +15,33 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  /* The old logo was one wide image whose own whitespace kept it off the
+     nav. A badge plus real text has none, so the bar supplies it. */
+  gap: 28px;
+  padding: 0 20px;
 }
 
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+/* The round badge, not the old wide lockup: at this size its own
+   lettering is illegible, so the wordmark beside it carries the name. */
 .logo img {
-  width: 175px;
+  width: 46px;
+  height: 46px;
   object-fit: contain;
+}
+
+.logo-word {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: #1b2a4b;
 }
 
 .nav-links {
@@ -47,6 +69,12 @@
   border: 1px solid #dce3eb;
   border-radius: 25px;
   font-weight: 600;
+}
+
+@media(max-width: 1080px) and (min-width: 901px) {
+  .logo-word {
+    display: none;
+  }
 }
 
 @media(max-width: 900px) {

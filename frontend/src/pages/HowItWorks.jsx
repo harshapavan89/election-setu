@@ -51,7 +51,7 @@ const HowItWorks = () => {
 
           <div className="detail-section-heading">
             <span>OUR WORKFLOW</span>
-            <h1>How ElectionSetu Works</h1>
+            <h1>How Voter Mitra Works</h1>
             <p>
               Understand the basic workflow for organizing
               election-related information in one place.

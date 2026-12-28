@@ -50,7 +50,7 @@ function App() {
           path="/features"
           element={
             <CatalogPage
-              title="Explore ElectionSetu Features"
+              title="Explore Voter Mitra Features"
               description="Explore the available platform features and workflows."
               items={navigationFeatures}
             />
@@ -72,7 +72,7 @@ function App() {
           element={
             <CatalogPage
               title="Election Solutions"
-              description="Explore ElectionSetu solutions for different election levels."
+              description="Explore Voter Mitra solutions for different election levels."
               items={solutionsData}
             />
           }

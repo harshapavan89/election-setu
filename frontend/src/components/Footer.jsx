@@ -30,7 +30,7 @@ const Footer = () => {
         <div className="footer-brand">
 
           <h2 className="footer-logo">
-            Election<span>Setu</span>
+            Voter Mitra
           </h2>
 
           <p>
@@ -122,7 +122,7 @@ const Footer = () => {
       <div className="footer-bottom">
 
         <p>
-          © {new Date().getFullYear()} ElectionSetu.
+          © {new Date().getFullYear()} Voter Mitra.
           Demo clone project. All rights reserved.
         </p>
 

@@ -45,10 +45,8 @@ const links = [
       <div className="navbar-inner">
 
         <a href="#home" className="logo">
-          <img
-            src="/logo.png"
-            alt="Election demo logo"
-          />
+          <img src="/logo-mark.png" alt="" />
+          <span className="logo-word">Voter Mitra</span>
         </a>
 
         <nav className="nav-links">

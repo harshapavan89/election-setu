@@ -63,7 +63,7 @@ export const features = [
 export const navigationFeatures = [
   {
     id: 1,
-    title: "How ElectionSetu Works",
+    title: "How Voter Mitra Works",
     description: "Full app walkthrough — login to polling day",
     icon: "🧭",
     path: "/how-it-works"

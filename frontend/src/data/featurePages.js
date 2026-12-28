@@ -116,7 +116,7 @@ export const featurePages = {
 
   pricing: {
     title: "Pricing",
-    subtitle: "Explore ElectionSetu pricing options.",
+    subtitle: "Explore Voter Mitra pricing options.",
     description:
       "Review available plans and discuss the requirements of your organization before choosing a suitable package.",
     benefits: [
