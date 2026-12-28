@@ -6,7 +6,7 @@
 
 export const hi = {
   common: {
-    appName: "ElectionSetu",
+    appName: "वोटर मित्र",
     back: "वापस",
     save: "सेव करें",
     cancel: "रद्द करें",

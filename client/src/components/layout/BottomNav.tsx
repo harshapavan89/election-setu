@@ -84,7 +84,7 @@ export function SideNav() {
     >
       <Link href="/dashboard" className="mb-6 flex items-center gap-2.5 px-2">
         <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white shadow-sm">
-          <Image src="/logo.png" alt="" width={40} height={40} className="size-10 object-contain" />
+          <Image src="/logo-mark.png" alt="" width={40} height={40} className="size-10 object-contain" />
         </span>
         <span className="text-[20px] font-extrabold leading-none text-navy">
           Election<span className="text-accent">Setu</span>

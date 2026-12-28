@@ -15,7 +15,7 @@ import type { Translations } from "./types";
  */
 export const te: Translations = {
   common: {
-    appName: "ఎలక్షన్‌సేతు",
+    appName: "ఓటర్ మిత్ర",
     back: "వెనుకకు",
     save: "సేవ్ చేయండి",
     cancel: "రద్దు",

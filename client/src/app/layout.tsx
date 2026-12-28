@@ -4,24 +4,27 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: {
-    default: "ElectionSetu — Election Management Platform",
-    template: "%s · ElectionSetu",
+    default: "Voter Mitra — Election Management Platform",
+    template: "%s · Voter Mitra",
   },
   description:
-    "ElectionSetu helps campaign teams organize voter records, coordinate field workers and run day-to-day election operations from one place.",
-  applicationName: "ElectionSetu",
+    "Voter Mitra helps campaign teams organize voter records, coordinate field workers and run day-to-day election operations from one place.",
+  applicationName: "Voter Mitra",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/favicon.png", type: "image/png", sizes: "192x192" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
     apple: "/icons/apple-touch-icon.png",
   },
   appleWebApp: {
     capable: true,
-    title: "ElectionSetu",
+    title: "Voter Mitra",
     statusBarStyle: "black-translucent",
   },
   openGraph: {
-    title: "ElectionSetu — Election Management Platform",
+    title: "Voter Mitra — Election Management Platform",
     description:
       "Organize voter records, coordinate field workers and run election operations from one place.",
     type: "website",

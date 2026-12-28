@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">ElectionSetu</string>
-    <string name="title_activity_main">ElectionSetu</string>
+    <string name="app_name">Voter Mitra</string>
+    <string name="title_activity_main">Voter Mitra</string>
     <string name="package_name">com.electionsetu.app</string>
     <string name="custom_url_scheme">com.electionsetu.app</string>
 </resources>

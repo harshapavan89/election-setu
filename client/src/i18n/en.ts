@@ -2,7 +2,7 @@ import type { Translations } from "./types";
 
 export const en: Translations = {
   common: {
-    appName: "ElectionSetu",
+    appName: "Voter Mitra",
     back: "Back",
     save: "Save",
     cancel: "Cancel",

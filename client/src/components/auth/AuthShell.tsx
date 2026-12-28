@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, HelpCircle } from "lucide-react";
 import { LanguageButton } from "@/components/common";
+import { useLocale } from "@/context/LocaleProvider";
 import { cn } from "@/lib/cn";
 
 /**
@@ -66,14 +67,21 @@ export function AuthShell({
 
 /** The logo lockup the login screens show above the form. */
 export function AuthBrand({ tag, className }: { tag?: string; className?: string }) {
+  const { t } = useLocale();
+
   return (
     <div className={cn("flex flex-col items-center gap-2 text-center", className)}>
-      {/* The mark alone: logo.png is the full lockup, and showing it above
-          the wordmark would print "ElectionSetu" twice. */}
-      <Image src="/logo-mark.png" alt="" width={76} height={76} className="size-[76px] object-contain" />
-      <p className="text-[26px] font-extrabold text-navy">
-        Election<span className="text-accent">Setu</span>
-      </p>
+      {/* The badge spells out the name and the tagline itself, so it is
+          shown large enough to read and without a wordmark beside it —
+          a wordmark here would print the name twice. */}
+      <Image
+        src="/logo-mark.png"
+        alt={t("common", "appName")}
+        width={168}
+        height={168}
+        priority
+        className="size-[168px] object-contain"
+      />
       {tag && <p className="text-sm text-muted">{tag}</p>}
     </div>
   );

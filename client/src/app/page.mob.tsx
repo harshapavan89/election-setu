@@ -19,7 +19,7 @@ export default function MobileEntryPage() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[var(--cream,#faf7f0)]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" alt="" width={72} height={72} className="rounded-2xl" />
+      <img src="/logo-mark.png" alt="" width={72} height={72} className="rounded-2xl" />
       <p className="text-lg font-bold tracking-tight text-[#1b2a4b]">
         Election<span className="text-[#e6891f]">Setu</span>
       </p>

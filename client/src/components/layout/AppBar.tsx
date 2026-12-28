@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Bell, Settings } from "lucide-react";
 import { LanguageButton } from "@/components/common/LanguagePicker";
+import { useLocale } from "@/context/LocaleProvider";
 import { cn } from "@/lib/cn";
 
 /**
@@ -30,6 +31,7 @@ export function AppBar({
   unreadCount?: number;
   backHref?: string;
 }) {
+  const { t } = useLocale();
   const router = useRouter();
 
   return (
@@ -46,10 +48,10 @@ export function AppBar({
         {variant === "brand" ? (
           <Link href="/dashboard" className="flex min-w-0 flex-1 items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white">
-              <Image src="/logo.png" alt="" width={40} height={40} className="size-10 object-contain" />
+              <Image src="/logo-mark.png" alt="" width={40} height={40} className="size-10 object-contain" />
             </span>
             <span className="truncate text-[22px] font-extrabold leading-none">
-              Election<span className="text-accent">Setu</span>
+              {t("common", "appName")}
             </span>
           </Link>
         ) : (

@@ -23,11 +23,17 @@ export default function WelcomePage() {
 
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center pb-16">
         <div className="mb-8 flex flex-col items-center gap-4 text-center">
-          {/* The mark carries its own white ground, so the tile is white too:
-              on an orange one it reads as a white box, not a logo. */}
-          <span className="grid size-[72px] place-items-center overflow-hidden rounded-[20px] bg-white shadow-[0_2px_10px_rgba(27,42,75,0.10)]">
-            <Image src="/logo-mark.png" alt="" width={72} height={72} className="size-[72px] object-contain" />
-          </span>
+          {/* The badge is round and carries its own white ground, so it
+              needs no tile behind it. Shown large: it spells out the name
+              and tagline, which no wordmark here repeats. */}
+          <Image
+            src="/logo-mark.png"
+            alt={t("common", "appName")}
+            width={156}
+            height={156}
+            priority
+            className="size-[156px] object-contain"
+          />
           <h1 className="text-[22px] font-extrabold text-navy">{t("authflow", "whoAreYou")}</h1>
         </div>
 

@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next";
 
 /**
- * PWA manifest. This makes ElectionSetu installable to a phone's home screen
+ * PWA manifest. This makes Voter Mitra installable to a phone's home screen
  * and gives it a standalone window. It is an installable web app — not a
  * native Android or iOS build, and it is not distributed through the stores.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ElectionSetu",
-    short_name: "ElectionSetu",
+    name: "Voter Mitra",
+    short_name: "Voter Mitra",
     description:
       "Organize voter records, coordinate field workers and run election operations from one place.",
     id: "/dashboard",

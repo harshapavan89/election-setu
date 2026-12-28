@@ -44,7 +44,7 @@ export function AuthGuard({
         <div>
           <p className="text-lg font-bold text-navy">This screen is not available to you.</p>
           <p className="mt-1 text-sm text-muted">
-            Your account does not have access to this part of ElectionSetu.
+            Your account does not have access to this part of Voter Mitra.
           </p>
         </div>
       </div>

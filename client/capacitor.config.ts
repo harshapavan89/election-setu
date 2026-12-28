@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 /**
- * Android shell for ElectionSetu.
+ * Android shell for Voter Mitra.
  *
  * `webDir` is the static export written by `npm run build:mobile`
  * (BUILD_TARGET=mobile). The bundle ships inside the APK, so the app opens
@@ -10,7 +10,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  */
 const config: CapacitorConfig = {
   appId: "com.electionsetu.app",
-  appName: "ElectionSetu",
+  appName: "Voter Mitra",
   webDir: "mobile-out",
   android: {
     // Keep the WebView on https://localhost so the API's CORS rules and
