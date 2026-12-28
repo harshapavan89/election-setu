@@ -87,5 +87,9 @@ jobs:
       - name: Check the live site and its database
         run: |
           curl -fsS --retry 5 --retry-all-errors "$SITE_URL/version.txt?$GITHUB_SHA" | grep -x "$GITHUB_SHA"
-          curl -fsS --retry 5 --retry-all-errors "$SITE_URL/?$GITHUB_SHA" | grep '<title>ElectionSetu</title>'
+          # Matches the name, not the exact title text: version.txt above
+          # already proves which commit is live, so this only needs to show
+          # the page rendered as the right site. Pinning the full <title>
+          # meant a rename broke the deploy.
+          curl -fsS --retry 5 --retry-all-errors "$SITE_URL/?$GITHUB_SHA" | grep -q 'Voter Mitra'
           curl -fsS --retry 5 --retry-all-errors "$SITE_URL/api/inquiries.php"
