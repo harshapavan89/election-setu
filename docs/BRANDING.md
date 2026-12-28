@@ -53,12 +53,49 @@ identity to Android and to the Play Store: changing it would make this a
 different app, so anyone with the old one installed would not be offered
 an update.
 
+## Two websites
+
+There are two, and only one ships:
+
+- **`frontend/`** — the Vite app the Website workflow builds and uploads
+  to Hostinger. **This is the live site.**
+- **`client/src/app/(marketing)/`** — a marketing zone inside the Next.js
+  app, sharing its layout and metadata. Not deployed anywhere.
+
+Both are renamed. Anyone touching site branding needs to know the live
+one is `frontend/`, which is easy to miss because `client/` looks like
+the newer code.
+
+## Asset weight
+
+The badge is a detailed JPEG, so the PNGs built from it are heavy
+compared to the flat mark they replaced. Everything web-served is
+quantised to a 256-colour palette, which on this artwork is visually
+indistinguishable at the sizes used:
+
+| | Before | After |
+|---|---|---|
+| `logo-mark.png` | 426 KB | 101 KB |
+| `favicon.png` | 77 KB | 21 KB |
+| `public/icons/` (5 files) | ~820 KB | 217 KB |
+| Android splash (each) | 2.19 MB | 0.30 MB |
+
+Kept at 512px rather than shrinking further: the auth screens show it at
+168px, which a 3x phone renders at just over 500.
+
 ## Unresolved
 
-**The marketing website still says ElectionSetu** — about fifteen places
-across the FAQ, footer, CTA and feature pages, plus `backToSite`, which
-points at the real electionsetu.com domain. Renaming public marketing
-copy is an editorial decision, so none of it was touched.
+**`favicon.svg` is still on the Hostinger server.** The deploy mirrors
+`dist` up but does not delete, so the old ElectionSetu icon lingers at
+`/favicon.svg`. Nothing references it, so no browser fetches it, but it
+is still there. Adding `--delete` to the lftp mirror would clear it and
+would also delete anything else on the server that is not in `dist` —
+not a change to make blind.
+
+**`support@electionsetu.com` and the `backToSite` label keep the old
+domain.** Those are an address and a URL, not brand names; a guessed
+replacement would be worse than a stale one. `backToSite` is in any case
+a dead dictionary key that nothing renders.
 
 **Legal review has not happened.** The badge uses the Ashoka Chakra and
 the national tricolour. The Emblems and Names (Prevention of Improper
