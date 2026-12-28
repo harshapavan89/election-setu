@@ -1,10 +1,10 @@
-# Builds the ElectionSetu Android package from the Next.js static export and
+# Builds the Voter Mitra Android package from the Next.js static export and
 # uploads it as a workflow artifact, so an APK can be produced without an
 # Android SDK on anyone's laptop.
 #
-# Release signing is off until a keystore exists. Add the four secrets below
-# and the release job signs; without them it is skipped, never silently
-# shipping an unsigned release.
+# Release signing is off until a keystore exists. Add the secrets noted at
+# the bottom and a release job can sign; without them only the debug APK is
+# built, never silently shipping an unsigned release.
 
 name: Android APK
 
@@ -27,26 +27,54 @@ jobs:
         working-directory: client
 
     steps:
-      - uses: actions/checkout@v4
+      # v5 throughout: GitHub now forces Node20 actions onto Node 24, which
+      # is what broke this workflow. Keeping them current avoids being run
+      # on a runtime they were never built for.
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20"
           cache: npm
           cache-dependency-path: client/package-lock.json
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      # No setup-android action. The ubuntu-latest image already ships the
+      # SDK with ANDROID_HOME set and licences accepted; android-actions/
+      # setup-android@v3 added nothing here and is what the job died on.
+      # This step proves the SDK is really there and tops up the exact
+      # platform and build-tools the Gradle config asks for. sdkmanager is
+      # a no-op for anything already installed, so it costs seconds.
+      - name: Verify Android SDK
+        working-directory: .
+        run: |
+          set -euo pipefail
+          echo "ANDROID_HOME=${ANDROID_HOME:-<unset>}"
+          if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then
+            echo "::error::No Android SDK on this runner image. Add a setup step."
+            exit 1
+          fi
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)"
+          fi
+          echo "sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "installed platforms:"; ls "$ANDROID_HOME/platforms"
 
       - name: Install dependencies
         run: npm ci
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Check cross-script search
+        run: npm run check:translit
 
       - name: Build static export for Android
         run: npm run build:mobile
@@ -55,16 +83,17 @@ jobs:
         run: npx cap sync android
 
       - name: Assemble debug APK
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
         working-directory: client/android
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
-          name: ElectionSetu-debug-apk
+          name: VoterMitra-debug-apk
           path: client/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-  # A release APK needs the signing key, which is not in the repository.
-  # Add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD as repository
-  # secrets to turn this on; without them only the debug job above runs, and
-  # a debug-signed APK will not install on most phones.
+  # A release APK needs the signing key, which is not in the repository --
+  # see docs/ANDROID-SIGNING.md. Add ANDROID_KEYSTORE_BASE64 and
+  # ANDROID_KEYSTORE_PASSWORD as repository secrets to turn one on. Note
+  # that the debug APK this workflow produces is signed with the shared
+  # Android debug certificate and will not install on many phones.
