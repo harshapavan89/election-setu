@@ -54,7 +54,7 @@ const DemoSection = () => {
           </span>
 
           <h2>
-            Get ElectionSetu for Your Election
+            Get Voter Mitra for Your Election
           </h2>
 
           <p className="demo-description">

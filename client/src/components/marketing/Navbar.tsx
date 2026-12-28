@@ -36,7 +36,8 @@ const Navbar = () => {
         {/* The logo used to be a hash anchor, which went nowhere from a
             feature or solution page. It is a route link now. */}
         <Link href="/" className="logo">
-          <img src="/logo.png" alt="ElectionSetu" />
+          <img src="/logo-mark.png" alt="" />
+          <span className="logo-word">Voter Mitra</span>
         </Link>
 
         <nav className="nav-links">

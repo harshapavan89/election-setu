@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Features" };
 export default function Page() {
   return (
     <CatalogPage
-      title="Explore ElectionSetu Features"
+      title="Explore Voter Mitra Features"
       description="Explore the available platform features and workflows."
       items={navigationFeatures}
     />

@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <CatalogPage
       title="Election Solutions"
-      description="Explore ElectionSetu solutions for different election levels."
+      description="Explore Voter Mitra solutions for different election levels."
       items={solutionsData}
     />
   );

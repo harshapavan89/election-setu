@@ -21,7 +21,7 @@ export default function MobileEntryPage() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo-mark.png" alt="" width={72} height={72} className="rounded-2xl" />
       <p className="text-lg font-bold tracking-tight text-[#1b2a4b]">
-        Election<span className="text-[#e6891f]">Setu</span>
+        Voter Mitra
       </p>
       <span className="sr-only">Loading</span>
     </main>

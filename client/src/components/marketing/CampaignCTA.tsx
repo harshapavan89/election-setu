@@ -58,7 +58,7 @@ const CampaignCTA = () => {
 
           <p>
             Connect with our election technology experts
-            and discover how ElectionSetu streamlines
+            and discover how Voter Mitra streamlines
             booth management, voter list analytics,
             and ground team coordination.
           </p>

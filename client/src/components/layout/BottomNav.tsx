@@ -87,7 +87,7 @@ export function SideNav() {
           <Image src="/logo-mark.png" alt="" width={40} height={40} className="size-10 object-contain" />
         </span>
         <span className="text-[20px] font-extrabold leading-none text-navy">
-          Election<span className="text-accent">Setu</span>
+          {t("common", "appName")}
         </span>
       </Link>
 

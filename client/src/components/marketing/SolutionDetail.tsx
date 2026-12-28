@@ -59,7 +59,7 @@ const SolutionDetail = ({ data }: { data: DetailPageData }) => {
                   </div>
 
                   <h3>{data.title}</h3>
-                  <p>ElectionSetu Workspace</p>
+                  <p>Voter Mitra Workspace</p>
 
                   <div className="visual-lines">
                     <span></span>
@@ -79,7 +79,7 @@ const SolutionDetail = ({ data }: { data: DetailPageData }) => {
 
           <div className="detail-section-heading">
             <span>OUR SOLUTION</span>
-            <h2>How ElectionSetu can help</h2>
+            <h2>How Voter Mitra can help</h2>
             <p>{data.description}</p>
           </div>
 

@@ -60,7 +60,7 @@ const FeatureDetail = ({ data }: { data: DetailPageData }) => {
 
                   <h3>{data.title}</h3>
 
-                  <p>ElectionSetu Workspace</p>
+                  <p>Voter Mitra Workspace</p>
 
                   <div className="visual-lines">
                     <span></span>
@@ -123,7 +123,7 @@ const FeatureDetail = ({ data }: { data: DetailPageData }) => {
 
       <section className="detail-cta">
         <div className="detail-container">
-          <h2>Explore ElectionSetu</h2>
+          <h2>Explore Voter Mitra</h2>
           <p>
             Contact our team to understand the platform
             and discuss your requirements.

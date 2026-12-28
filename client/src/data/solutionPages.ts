@@ -4,7 +4,7 @@ export const solutionPages = {
     title: "Sarpanch Election Solutions",
     subtitle: "Organize village-level election operations.",
     description:
-      "ElectionSetu provides a centralized workspace concept for organizing information and coordinating administrative activities related to Sarpanch elections.",
+      "Voter Mitra provides a centralized workspace concept for organizing information and coordinating administrative activities related to Sarpanch elections.",
     benefits: [
       "Organize election information",
       "Coordinate administrative teams",

@@ -7,9 +7,9 @@ import "./FAQ.css";
 
 const faqData = [
   {
-    question: "What is ElectionSetu?",
+    question: "What is Voter Mitra?",
     answer:
-      "ElectionSetu is a demonstration election management platform concept for organizing campaign information, teams, surveys and field activities."
+      "Voter Mitra is a demonstration election management platform concept for organizing campaign information, teams, surveys and field activities."
   },
   {
     question: "Which types of elections are supported?",
