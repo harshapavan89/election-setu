@@ -34,7 +34,9 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          # 22, not 20: check:translit runs a .mts file through
+          # --experimental-strip-types, which only exists from 22.6.
+          node-version: "22"
           cache: npm
           cache-dependency-path: client/package-lock.json
 
