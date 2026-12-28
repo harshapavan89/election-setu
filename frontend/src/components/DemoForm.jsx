@@ -41,7 +41,7 @@ const handleSubmit = async (e) => {
 
   try {
     const response = await fetch(
-      "http://localhost:5000/api/inquiries",
+      "/api/inquiries.php",
       {
         method: "POST",
 
@@ -61,8 +61,6 @@ const handleSubmit = async (e) => {
 
     setSubmitted(true);
 
-    console.log("MongoDB saved:", result.data);
-
   } catch (error) {
 
     console.error("Inquiry error:", error);
@@ -78,15 +76,15 @@ const handleSubmit = async (e) => {
 
 
   return (
-    <div className="demo-form-card">
+    <div className="demo-form-card" id="contact">
 
       {submitted ? (
 
         <div className="form-success">
           <h2>✓ Inquiry Submitted!</h2>
           <p>
-            Your demo request has been recorded in this
-            frontend demonstration.
+            Your demo request has been recorded. Our team
+            will contact you.
           </p>
           <button
             type="button"

@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Database credentials, written by the deploy workflow
+public/api/config.php

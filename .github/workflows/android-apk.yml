@@ -1,19 +1,16 @@
 # Builds the Voter Mitra Android package from the Next.js static export and
 # uploads it as a workflow artifact, so an APK can be produced without an
-# Android SDK on anyone's laptop.
+# Android SDK on anyone's laptop. Every push to main also publishes the APK at
+# https://github.com/harshapavan89/election-setu/releases/latest/download/VoterMitra.apk
 #
-# Release signing is off until a keystore exists. Add the secrets noted at
-# the bottom and a release job can sign; without them only the debug APK is
-# built, never silently shipping an unsigned release.
+# With the signing secrets noted at the bottom that is a signed release build;
+# without them it is the debug build.
 
 name: Android APK
 
 on:
   push:
     branches: [main]
-    paths:
-      - "client/**"
-      - ".github/workflows/android-apk.yml"
   pull_request:
     paths:
       - "client/**"
@@ -22,6 +19,8 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # publishes the APK as a release
     defaults:
       run:
         working-directory: client
@@ -88,14 +87,37 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon --stacktrace
         working-directory: client/android
 
+      - name: Assemble signed release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        if: env.KEYSTORE_BASE64 != '' && github.event_name != 'pull_request'
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > electionsetu-release.jks
+          printf '%s\n' storeFile=electionsetu-release.jks keyAlias=electionsetu \
+            "storePassword=$KEYSTORE_PASSWORD" "keyPassword=$KEYSTORE_PASSWORD" > keystore.properties
+          ./gradlew assembleRelease --no-daemon --stacktrace
+        working-directory: client/android
+
       - uses: actions/upload-artifact@v5
         with:
           name: VoterMitra-debug-apk
           path: client/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
+      - name: Publish APK
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd android/app/build/outputs/apk
+          cp debug/app-debug.apk VoterMitra.apk
+          if [ -f release/app-release.apk ]; then cp release/app-release.apk VoterMitra.apk; fi
+          gh release create "apk-$GITHUB_RUN_NUMBER" VoterMitra.apk --target "$GITHUB_SHA" --latest \
+            --title "Voter Mitra build $GITHUB_RUN_NUMBER" --notes "Built from $GITHUB_SHA"
+
   # A release APK needs the signing key, which is not in the repository --
   # see docs/ANDROID-SIGNING.md. Add ANDROID_KEYSTORE_BASE64 and
   # ANDROID_KEYSTORE_PASSWORD as repository secrets to turn one on. Note
-  # that the debug APK this workflow produces is signed with the shared
+  # that without them the debug APK this workflow produces is signed with the shared
   # Android debug certificate and will not install on many phones.

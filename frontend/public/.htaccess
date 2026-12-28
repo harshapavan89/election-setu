@@ -1,0 +1,5 @@
+# Pages such as /features live in the React app, so unknown paths load it.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule !^api/ /index.html [L]
